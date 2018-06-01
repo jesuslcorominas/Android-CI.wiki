@@ -30,15 +30,19 @@ Nuestro entorno de trabajo contará con los siguientes contenedores:
 * Nginx: Proxy para redirigir las peticiones al resto de contenedores.
 
 ### Instalación
-Utilizaremos la versión [Community de Docker](https://www.docker.com/community-edition). Debemos darle por lo menos 4GiB de RAM, ya que solamente con los [requisitos de Sonarqube](https://docs.sonarqube.org/display/SONAR/Requirements) necesitaremos 2GiB para funcionar más 1GiB libre.
+Utilizaremos la versión [Community de Docker](https://www.docker.com/community-edition). Únicamente, reseñar que debemos darle por lo menos 4GiB de RAM, ya que solamente con los [requisitos de Sonarqube](https://docs.sonarqube.org/display/SONAR/Requirements) necesitaremos 2GiB para funcionar más 1GiB libre.
 
 Podemos configurar la cantidad de memoria disponible para Docker en Settings > Advanced > Memory
 
-![Configurar memoria docker](https://github.com/jesuslcorominas/Android-CI/blob/master/docker_memory.png)
+![Configurar memoria docker](https://github.com/jesuslcorominas/Android-CI/blob/master/images/docker_memory.jpg)
 
-Óbviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
+Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
 
 ### docker-compose
+Levantaremos todos los contenedores docker con un único comando. Con él, se descargarán las imágenes necesarias, se crearán los contenedores y se lanzarán las distintas aplicaciones.
+Todo el compose se basa en el fichero creado por [galexandre](https://github.com/galexandre) y que puedes encontrar en su [repositorio de GitHub](https://github.com/galexandre/docker-jenkins-sonarqube), al que se le ha agregado parte del Dockerfile de [AckeeDevOps](https://github.com/AckeeDevOps/jenkins-android-docker-slave/blob/master/Dockerfile).
+
+#### Nginx
 
 ## Sonarqube
 
