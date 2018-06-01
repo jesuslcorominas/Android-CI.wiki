@@ -40,13 +40,23 @@ Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
 
 ### docker-compose
 Levantaremos todos los contenedores docker con un único comando. Con él, se descargarán las imágenes necesarias, se crearán los contenedores y se lanzarán las distintas aplicaciones.
-Todo el compose se basa en el fichero creado por [galexandre](https://github.com/galexandre) y que puedes encontrar en su [repositorio de GitHub](https://github.com/galexandre/docker-jenkins-sonarqube), al que se le ha agregado parte del Dockerfile de [AckeeDevOps](https://github.com/AckeeDevOps/jenkins-android-docker-slave/blob/master/Dockerfile).
+Todo el compose se basa en el fichero creado por [galexandre](https://github.com/galexandre) y que puedes encontrar en su [repositorio de GitHub](https://github.com/galexandre/docker-jenkins-sonarqube), al que se le ha agregado parte del Dockerfile de [AckeeDevOps](https://github.com/AckeeDevOps/jenkins-android-docker-slave/blob/master/Dockerfile). También se utiliza el docker-compose del servidor SMTP de [namsi](https://github.com/namshi/docker-smtp)
 
-#### Nginx
-#### SMTP
+#### Nginx (opcional)
+Utilizaremos [nginx](http://nginx.org/) como proxy inverso para redirigir uestras peticiones a Jenkins o Sonarqube sin tener que exponer los puertos de estas aplicaciones. La idea es tener en nuestro dominio expuestos Únicamente los puertos 80 para las peticiones http y 443 para https y que las peticiones que entren por /jenkins vayan al puerto 8080 y las que entren por /sonarqube al 9000.
+
+También montaremos un volumen que enlace con el fichero docker/nginx/nginx.conf con el fichero de configuración de nginx, con lo que no hará falta entrar al contenedor para modificar su configuración.
+
+`volumes:
+         - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro`
+
+#### SMTP (opcional)
+Crearemos un servidor SMTP para el envío de correos electrónicos al equipo de desarrollo para notificarles el estado de la ejecución de la tarea de Jenkins.
+
 #### Sonarqube
 #### Jenkins
 
+### Pasos previos
 ## Sonarqube
 
 ## Google Developers Console
@@ -55,10 +65,12 @@ Todo el compose se basa en el fichero creado por [galexandre](https://github.com
 
 ## Jenkins
 
-### Plugins
-### Configuración
-### Credenciales
-### Configuración del proyecto
+#### Plugins
+#### Configuración
+#### Credenciales
+
+## Tarea Jenkins
+### General
 ### Build
 ### Ejecutar
 ### Acciones para ejecutar después
