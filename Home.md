@@ -47,21 +47,20 @@ Utilizaremos [nginx](http://nginx.org/) como proxy inverso para redirigir uestra
 
 También montaremos un volumen que enlace con el fichero docker/nginx/nginx.conf con el fichero de configuración de nginx, con lo que no hará falta entrar al contenedor para modificar su configuración.
 
-`volumes:
-         - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro`
+`volumes:  - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro`
 
 #### SMTP (opcional)
-Crearemos un servidor SMTP para el envío de correos electrónicos al equipo de desarrollo para notificarles el estado de la ejecución de la tarea de Jenkins.
+Crearemos un servidor SMTP para el envío de correos electrónicos al equipo de desarrollo para notificarles el estado de la ejecución de la tarea de Jenkins. Simplemente configuraremos el servidor para que haga uso del puerto 25. Podemos ver más opciones de configuración en el repositorio original de [namsi](https://github.com/namshi/docker-smtp)
 
 #### Sonarqube
 #### Jenkins
 
 ### Pasos previos
-## Sonarqube
+#### Sonarqube
 
-## Google Developers Console
+#### Google Developers Console
 
-## Google Play
+#### Google Play
 
 ## Jenkins
 
