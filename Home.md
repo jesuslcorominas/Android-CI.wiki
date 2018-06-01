@@ -43,11 +43,16 @@ Levantaremos todos los contenedores docker con un único comando. Con él, se de
 Todo el compose se basa en el fichero creado por [galexandre](https://github.com/galexandre) y que puedes encontrar en su [repositorio de GitHub](https://github.com/galexandre/docker-jenkins-sonarqube), al que se le ha agregado parte del Dockerfile de [AckeeDevOps](https://github.com/AckeeDevOps/jenkins-android-docker-slave/blob/master/Dockerfile).
 
 #### Nginx
+#### SMTP
+#### Sonarqube
+#### Jenkins
 
 ## Sonarqube
 
 ## Google Developers Console
+
 ## Google Play
+
 ## Jenkins
 
 ### Plugins
