@@ -88,6 +88,15 @@ Una vez tengamos el token, crearemos un proyecto en `administration > project > 
 #### Google Play
 
 ## Jenkins
+Accederemos a través de /jenkins. Lo primero que nos pedirá será una clave que se mostró en el log de Docker al crear el contenedor. Podemos volver a verla con el comando:
+
+`docker logs [NOMBRE_DOCKER]` 
+
+En este caso, si no modificamos el docker-compose, será jenkins. Si no, podemos ver los contenedores que tenemos levantados a través del comando:
+
+`docker ps -a`
+
+Una vez con la contraseña, nos pedirá que creemos una primera cuenta de administrador y, una vez creada, ya accederemos a la aplicación propiamente dicha.
 
 #### Plugins
 #### Configuración
@@ -99,3 +108,4 @@ Una vez tengamos el token, crearemos un proyecto en `administration > project > 
 ### Ejecutar
 ### Acciones para ejecutar después
 
+## Documentación y enlaces de interés
