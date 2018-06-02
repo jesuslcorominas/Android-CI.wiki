@@ -12,7 +12,7 @@ La tarea a ejecutar realizará los siguientes pasos:
 * Firma del APK generado.
 * Subida del APK a Google Play en el canal alpha.
 * Envío de emails al equipo de desarrollo notificando el estado de la tarea de Jenkins.
-* Si todo lo anterior a ido bien, push de nuevo a GitHub para actualizar la versión.
+* Si todo lo anterior ha ido bien, push de nuevo a GitHub para actualizar la versión.
 
 ### AVISO
 Está guía no pretende ser la mejor manera de montar un servidor de integración. Sólo es una explicación resultado de los problemas que me he ido encontrando al montarlo y cómo los he solventado. Estoy seguro de que hay mil formas mejores de hacerlo.
@@ -30,17 +30,23 @@ Nuestro entorno de trabajo contará con los siguientes contenedores:
 * [Nginx](http://nginx.org/): Proxy para redirigir las peticiones al resto de contenedores.
 
 ### Instalación
-Utilizaremos la versión [Community de Docker](https://www.docker.com/community-edition). Únicamente, reseñar que debemos darle por lo menos 4GiB de RAM, ya que solamente con los [requisitos de Sonarqube](https://docs.sonarqube.org/display/SONAR/Requirements) necesitaremos 2GiB para funcionar más 1GiB libre.
+Utilizaremos la versión [Community de Docker](https://www.docker.com/community-edition). Únicamente, reseñar que debemos darle por lo menos 4GiB de RAM, ya que solamente con los [requisitos de Sonarqube](https://docs.sonarqube.org/display/SONAR/Requirements) necesitaremos 2GiB para funcionar más 1GiB libre. Podemos saber los recursos que se están consumiendo a través del comando:
 
-Podemos configurar la cantidad de memoria disponible para Docker en Settings > Advanced > Memory
+`docker stats`
 
-![Configurar memoria docker](https://github.com/jesuslcorominas/Android-CI/blob/master/images/docker_memory.jpg)
-
-Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
+Podemos configurar la cantidad de memoria disponible para Docker en `Settings > Advanced > Memory`. Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
 
 ### docker-compose
-Levantaremos todos los contenedores docker con un único comando. Con él, se descargarán las imágenes necesarias, se crearán los contenedores y se lanzarán las distintas aplicaciones.
-Todo el compose se basa en el fichero creado por [galexandre](https://github.com/galexandre) y que puedes encontrar en su [repositorio de GitHub](https://github.com/galexandre/docker-jenkins-sonarqube). Este monta los contenedores de Jenkins y de SonarQube. Se le ha agregado parte del Dockerfile de [AckeeDevOps](https://github.com/AckeeDevOps/jenkins-android-docker-slave/blob/master/Dockerfile) que instala el SDK de Android y las build-tools necesarias para compilar el proyecto. También se utiliza el docker-compose del servidor SMTP de [namsi](https://github.com/namshi/docker-smtp)
+Levantaremos todos los contenedores docker con un único comando. Desde la línea de comandos, situándonos en la carpeta docker, ejecutaremos:
+
+`docker-compose up -d`
+
+Con esto, se descargarán las imágenes necesarias, se crearán los contenedores y se lanzarán las distintas aplicaciones. Además, se descargará el [SDK de android](https://developer.android.com/studio/) y las build-tools necesarias para compilar el proyecto, además de aceptar las distintas licencias de estas.
+Todo el compose se basa en el fichero creado por [galexandre](https://github.com/galexandre) y que puedes encontrar en su [repositorio de GitHub](https://github.com/galexandre/docker-jenkins-sonarqube). Este monta los contenedores de Jenkins y de SonarQube. Se le ha agregado parte del Dockerfile de [AckeeDevOps](https://github.com/AckeeDevOps/jenkins-android-docker-slave/blob/master/Dockerfile) que instala el SDK de Android y las build-tools. También se utiliza el docker-compose del servidor SMTP de [namsi](https://github.com/namshi/docker-smtp).
+
+Por último, se le asigna una ip fija a cada uno de los contenedores para luego poder hacer referencia a ellos fácilmente desde Jenkins. Podemos ver, entre otra información, la ip de cada contenedor con el comando:
+
+`docker inspect [NOMBRE_DOCKER]`
 
 #### Nginx (opcional)
 Utilizaremos nginx como proxy inverso para redirigir nuestras peticiones a Jenkins o Sonarqube sin tener que exponer los puertos de estas aplicaciones. La idea es tener en nuestro dominio expuestos Únicamente los puertos 80 para las peticiones http y 443 para https y que las peticiones que entren por /jenkins vayan al puerto 8080 y las que entren por /sonarqube al 9000.
@@ -61,8 +67,21 @@ Configuraremos SonarQube en el puerto 9000 y levantará también un contenedor d
 #### Jenkins
 Por último, tendremos un contenedor Jenkins configurado en el puerto 8080 para realizar la tarea de descarga y compilación del código fuente y firma y publicación del APK generado.
 
+En el fichero /docker/jenkins/Dockerfile indicamos el war de Jenkins que se va a descargar, indicado en la línea 37 en la varíable `JENKINS_VERSION`. Si queremos modificar la versión a descargar, podemos ir a la [página de descarga](https://jenkins.io/download/) oficial y seleccionar la que queramos. Si cambiamos la versión, debemos cambiar también el parámetro `JENKINS_SHA` definido en este mismo fichero. Tendremos que calcular el SHA del war, para lo cual podemos hacer uso de la herramienta [File Checksum Integrity Verifier](https://www.microsoft.com/en-us/download/details.aspx?id=11533) de Microsoft. Descargamos la herramienta y el war y ejecutamos el siguiente comando para obtener su hash:
+
+`fciv -sha1 [FILE_NAME]`
+
+También en el fichero Dockerfile podemos encontrar la descarga del SDK de Android y de las build-tools, siendo aquí donde podremos modificar la versión a descargar. 
+
 ### Pasos previos
+Una vez lanzado el `docker-compose` tendremos nuestro entorno preparado, pero antes de crear la tarea Jenkins configuraremos el proyecto en SonarQube y en la consola de desarrolladores de Google y de Google Play para poder publicar el apk automáticamente.
+
 #### Sonarqube
+Nos conectaremos a SonarQube desde /sonarqube e iniciaremos sesión para poder crear nuestro proyecto. Por defecto, [las credenciales de SonarQube](https://docs.sonarqube.org/display/SONAR/Authentication) son admin/admin. 
+
+Una vez iniciada la sesión, nos pedirá que creemos un token para el acceso anónimo. Lo creamos, por ejemplo, dándole nuestro nombre de dominio y lo apuntamos, ya que no podremos volver a verlo. Si no, deberíamos eliminar este y crear otro desde `administration > security > tokens`.
+
+Una vez tengamos el token, crearemos un proyecto en `administration > project > management > create`.
 
 #### Google Developers Console
 
@@ -80,4 +99,3 @@ Por último, tendremos un contenedor Jenkins configurado en el puerto 8080 para 
 ### Ejecutar
 ### Acciones para ejecutar después
 
-***
