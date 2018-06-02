@@ -36,6 +36,8 @@ Utilizaremos la versión [Community de Docker](https://www.docker.com/community-
 
 Podemos configurar la cantidad de memoria disponible para Docker en `Settings > Advanced > Memory`. Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
 
+También tenemos que compartir con Docker la unidad desde la que vayamos a levantar los contenedores para que se puedan montar correctamente los volúmenes de nuestras aplicaciones. Esto lo haremos desde `Settings > Shared Drives`.
+
 ### docker-compose
 Levantaremos todos los contenedores docker con un único comando. Desde la línea de comandos, situándonos en la carpeta docker, ejecutaremos:
 
