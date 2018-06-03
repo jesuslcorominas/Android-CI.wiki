@@ -135,10 +135,11 @@ Sin salir todavía de esta página, configuraremos también el servidor SMTP par
 
   `[JENKINS-Awesome-CI] Result of Build 132 Awesome-CI Project: Successful`
 
-* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado, la lista de cambios desde el último commit y adjuntaremos el log de la ejecución de Jenkins. Puedes ver el cuerpo del email en el fichero [defaul_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt). Este email está basado en el que se puede encontrar en el artículo de [SDOS](https://sdos.es/) escrito por Estefanía Fernández, [Cómo compilar aplicaciones Android con Jenkins](https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/)
+* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado, la lista de cambios desde el último commit y adjuntaremos el log de la ejecución de Jenkins. Puedes ver el cuerpo del email en el fichero [defaul_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt).
 
 * Default Triggers: Always. Así, siempre que se complete la ejecución, se nos notificará por email.
 
+Una vez completada esta parte de la configuración pulsamos en **Guardar** y pasamos a configurar las herramientas. Para ellos, vamos a **Administrar Jenkins > Globar Tool Configuration**
 
 #### Credenciales
 
