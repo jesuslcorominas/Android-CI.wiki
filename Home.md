@@ -10,7 +10,7 @@ La tarea a ejecutar realizará los siguientes pasos:
 * Aumentar la versión del ejecutable y compilar la aplicación.
 * Chequeo estático del código fuente con [SonarQube](https://www.sonarqube.org/).
 * Firma del APK generado.
-* Subida del APK a Google Play en el canal alpha.
+* Subida del APK a Google Play en el canal alpha (es necesario tener una cuenta de desarrollador en Google Play).
 * Envío de emails al equipo de desarrollo notificando el estado de la tarea de Jenkins.
 * Si todo lo anterior ha ido bien, push de nuevo a GitHub para actualizar la versión.
 
@@ -135,13 +135,29 @@ Sin salir todavía de esta página, configuraremos también el servidor SMTP par
 
   `[JENKINS-Awesome-CI] Result of Build 132 Awesome-CI Project: Successful`
 
-* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado, la lista de cambios desde el último commit y adjuntaremos el log de la ejecución de Jenkins. Puedes ver el cuerpo del email en el fichero [defaul_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt).
+* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado, la lista de cambios desde el último commit y adjuntaremos el log de la ejecución de Jenkins. Puedes ver el cuerpo del email en el fichero [default_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt).
 
 * Default Triggers: Always. Así, siempre que se complete la ejecución, se nos notificará por email.
 
-Una vez completada esta parte de la configuración pulsamos en **Guardar** y pasamos a configurar las herramientas. Para ellos, vamos a **Administrar Jenkins > Globar Tool Configuration**
+Una vez completada esta parte de la configuración pulsamos en **Guardar** y pasamos a configurar las herramientas. Para ellos, vamos a **Administrar Jenkins > Global Tool Configuration**. En esta página únicamente necesitamos configurar el instalador de SonarQube. Para ello, en la sección **SonarQube Scanner** seleccionaremos **Añadir SonarQube Scanner** y le daremos un nombre (SonarQube-Scanner, por ejemplo) y dejaremos el resto de campos como están (instalar automáticamente, Install from Maven Central). 
+
+Le damos a **Guardar** y ya tenemos la configuración del servidor Jenkins completada.
 
 #### Credenciales
+El último paso antes de crear la tarea será crear las distintas credenciales que necesitara Jenkins para completar todas las acciones. Para crearlas iremos a **Credentials > System > Global credentials (unrestricted) > Add Credentials**.
+
+Necesitaremos 3 credenciales distintas:
+
+* Usuario y contraseña de GitHub para hacer descargar el código fuente y poder hacer el push si todo va bien.
+   Kind: Username with password
+   Scope: Global
+   Username: [nuestro usuario de GitHub]
+   Password: [nuestra password de GitHub]
+   ID: GitHub
+   Description: Credenciales de GitHub
+* Keystore de Android para poder firmar el APK.
+   
+* Credenciales de Google Service para poder subir el APK a Google Play.
 
 ## Tarea Jenkins
 ### General
