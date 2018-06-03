@@ -34,7 +34,9 @@ Utilizaremos la versión [Community de Docker](https://www.docker.com/community-
 
 `docker stats`
 
-Podemos configurar la cantidad de memoria disponible para Docker en `Settings > Advanced > Memory`. Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
+Podemos configurar la cantidad de memoria disponible para Docker en `Settings > Advanced > Memory`. 
+
+Obviamente, cuantos más recursos podamos dejar disponibles para Docker, mejor.
 
 También tenemos que compartir con Docker la unidad desde la que vayamos a levantar los contenedores para que se puedan montar correctamente los volúmenes de nuestras aplicaciones. Esto lo haremos desde `Settings > Shared Drives`.
 
@@ -51,7 +53,7 @@ Por último, se le asigna una ip fija a cada uno de los contenedores para luego 
 `docker inspect [NOMBRE_DOCKER]`
 
 #### Nginx (opcional)
-Utilizaremos nginx como proxy inverso para redirigir nuestras peticiones a Jenkins o Sonarqube sin tener que exponer los puertos de estas aplicaciones. La idea es tener en nuestro dominio expuestos Únicamente los puertos 80 para las peticiones http y 443 para https y que las peticiones que entren por /jenkins vayan al puerto 8080 y las que entren por /sonarqube al 9000.
+Utilizaremos nginx como proxy inverso para redirigir nuestras peticiones a Jenkins o Sonarqube sin tener que exponer los puertos de estas aplicaciones. La idea es tener en nuestro dominio expuestos Únicamente los puertos 80 para las peticiones http y 443 para https y que las peticiones que entren por _/jenkins_ vayan al puerto 8080 y las que entren por _/sonarqube_ al 9000.
 
 También montaremos un volumen que enlace con el fichero docker/nginx/nginx.conf con el fichero de configuración de nginx, con lo que no hará falta entrar al contenedor para modificar su configuración.
 
@@ -79,7 +81,7 @@ También en el fichero Dockerfile podemos encontrar la descarga del SDK de Andro
 Una vez lanzado el `docker-compose` tendremos nuestro entorno preparado, pero antes de crear la tarea Jenkins configuraremos el proyecto en SonarQube y en la consola de desarrolladores de Google y de Google Play para poder publicar el apk automáticamente.
 
 #### Sonarqube
-Nos conectaremos a SonarQube desde /sonarqube e iniciaremos sesión para poder crear nuestro proyecto. Por defecto, [las credenciales de SonarQube](https://docs.sonarqube.org/display/SONAR/Authentication) son admin/admin. 
+Nos conectaremos a SonarQube desde _/sonarqube_ e iniciaremos sesión para poder crear nuestro proyecto. Por defecto, [las credenciales de SonarQube](https://docs.sonarqube.org/display/SONAR/Authentication) son admin/admin. 
 
 Una vez iniciada la sesión, nos pedirá que creemos un token para el acceso anónimo. Lo creamos, por ejemplo, dándole nuestro nombre de dominio y lo apuntamos, ya que no podremos volver a verlo. Si no, deberíamos eliminar este y crear otro desde `administration > security > tokens`.
 
@@ -90,7 +92,7 @@ Una vez tengamos el token, crearemos un proyecto en `administration > project > 
 #### Google Play
 
 ## Jenkins
-Accederemos a través de /jenkins. Lo primero que nos pedirá será una clave que se mostró en el log de Docker al crear el contenedor. Podemos volver a verla con el comando:
+Accederemos a través de _/jenkins_. Lo primero que nos pedirá será una clave que se mostró en el log de Docker al crear el contenedor. Podemos volver a verla con el comando:
 
 `docker logs [NOMBRE_DOCKER]` 
 
@@ -98,10 +100,46 @@ En este caso, si no modificamos el docker-compose, será jenkins. Si no, podemos
 
 `docker ps -a`
 
-Una vez con la contraseña, nos pedirá que creemos una primera cuenta de administrador y, una vez creada, ya accederemos a la aplicación propiamente dicha.
+También podemos ver la contraseña en la ruta `/var/jenkins_home/secrets/initialAdminPassword` de nuestro contenedor.
+
+Una vez con la contraseña nos preguntará por los plugins a instalar, pudiendo dejar que instale los plugins recomendados. Cuándo termine de descargarlos, nos pedirá que creemos una cuenta de administrador. Con todo esto, ya podemos empezar a utilizar Jenkins.
 
 #### Plugins
+Antes de crear nuestra tarea vamos a dejar preparado el servidor de Jenkins para todo lo que queremos que haga. Lo primero que vamos a hacer es instalar los siguientes plugins:
+
+* SonarQube Scanner: Plugin necesario para hacer el análisis de SonarQube.
+* Android Signing: Plugin necesario para la firma del APK.
+* Google Play Android Publisher: Plugin necesario para subir el APK a Google Play.
+
+Para esto, iremos a **Administrar Jenkins > Administrar Plugins** y en la pestaña **Todos los plugins** buscaremos los plugins a instalar. Podemos filtrar a través del buscador para que nos sea más fácil. Una vez que los encontremos, los seleccionamos y le pulsamos en **Instalar sin reiniciar**. Cuándo termine de instalarlos podemos seguir con nuestra configuración.
+
 #### Configuración
+El siguiente paso será completar la configuración del servidor. 
+
+Iremos a **Administrar Jenkins > Configurar el Sistema**. Aquí tenemos que agregar un servidor de SonarQube, en la sección **SonarQube Servers > Add SonarQube**. Le daremos un nombre (SonarQube-Server, por ejemplo) y una URL, que será la ruta de nuestro servidor de SonarQube, es decir, _/sonarqube_. Por último, debemos darle también el token de autenticación que habíamos creado previamente en SonarQube.
+
+En esta misma pantalla, en la sección **Jenkins Location**, configuraremos la dirección web de jenkins (_/jenkins_) y la cuenta de correo del adminstrador.
+
+Si seguimos bajando en la configuración, en la sección **Git plugin**, podemos dar un nombre de usuario y un email para los commits de Git, por ejemplo jenkins y jenkins@email.com.
+
+Sin salir todavía de esta página, configuraremos también el servidor SMTP para las notificaciones por email. Por un lado, en la sección **Extended E-mail configuration** rellenaremos los siguientes campos:
+* SMTP server: La ip de nuestro servidor SMTP. Si no modificamos nada en el docker-compose será 10.5.0.2
+* Avanzado > SMTP port: Si no lo cambiamos en el docker-compose, 25.
+* Default Recipients: Lista de correos, separados por comas, a los que se enviarán por defecto los correos. Después, podremos usar la variable **$DEFAULT_RECIPIENTS** en nuestros proyectos para que se envíen las notificaciones a esta lista. Si queremos poner alguna dirección en cc o en bcc podemos hacerlo añadiendo cc: o bcc: delante de la dirección concreta.
+* Reply To List: Lista de correos, separados por comas, a los que responder. Es la variable **$DEFAULT_REPLYTO**.
+* Defaul Subject: Asunto por defecto del email. Podemos poner, a través de variables de la aplicación, un asunto genérico que nos servirá para todos los proyectos:
+
+  `[JENKINS-${JOB_NAME}] Result of Build $BUILD_NUMBER ${JOB_NAME} Project: $BUILD_STATUS`
+
+  Con esto, para una tarea que se llamase Awesome-CI, tendríamos un asunto así:
+
+  `[JENKINS-Awesome-CI] Result of Build 132 Awesome-CI Project: Successful`
+
+* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado, la lista de cambios desde el último commit y adjuntaremos el log de la ejecución de Jenkins. Puedes ver el cuerpo del email en el fichero [defaul_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt). Este email está basado en el que se puede encontrar en el artículo de [SDOS](https://sdos.es/) escrito por Estefanía Fernández, [Cómo compilar aplicaciones Android con Jenkins](https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/)
+
+* Default Triggers: Always. Así, siempre que se complete la ejecución, se nos notificará por email.
+
+
 #### Credenciales
 
 ## Tarea Jenkins
