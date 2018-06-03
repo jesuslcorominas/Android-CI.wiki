@@ -27,7 +27,7 @@ Nuestro entorno de trabajo contará con los siguientes contenedores:
 * SonarQube: Encargado del análisis estático del código.
 * [PostgreSQL](https://www.postgresql.org/) : Base de datos para almacenar los resultados de Sonarqube
 * Servidor SMTP: Servidor de correo para enviar las notificaciones.
-* [Nginx](http://nginx.org/): Proxy para redirigir las peticiones al resto de contenedores.
+* [Nginx](http://nginx.org/): Proxy para redirigir las peticiones al resto de contenedores. // TODO pendiente
 
 ### Instalación
 Utilizaremos la versión [Community de Docker](https://www.docker.com/community-edition). Únicamente, reseñar que debemos darle por lo menos 4GiB de RAM, ya que solamente con los [requisitos de Sonarqube](https://docs.sonarqube.org/display/SONAR/Requirements) necesitaremos 2GiB para funcionar más 1GiB libre. Podemos saber los recursos que se están consumiendo a través del comando:
@@ -88,9 +88,9 @@ Una vez iniciada la sesión, nos pedirá que creemos un token para el acceso an�
 Una vez tengamos el token, crearemos un proyecto en `administration > project > management > create`.
 
 #### Google Developers Console
-
+// TODO desarrollar
 #### Google Play
-
+// TODO desarrollar
 ## Jenkins
 Accederemos a través de _/jenkins_. Lo primero que nos pedirá será una clave que se mostró en el log de Docker al crear el contenedor. Podemos volver a verla con el comando:
 
@@ -177,6 +177,7 @@ Con el fichero ya generado, podríamos crear las credenciales con estos valores:
 
    
 * Credenciales de Google Service para poder subir el APK a Google Play.
+// TODO desarrollar
 
 ## Tarea Jenkins
 ### General
@@ -184,4 +185,20 @@ Con el fichero ya generado, podríamos crear las credenciales con estos valores:
 ### Ejecutar
 ### Acciones para ejecutar después
 
-## Documentación y enlaces de interés
+## Enlaces de interés y bibliografía
+* [https://www.docker.com/](https://www.docker.com/)
+* [https://github.com/galexandre/docker-jenkins-sonarqube](https://github.com/galexandre/docker-jenkins-sonarqube)
+* [https://github.com/AckeeDevOps/jenkins-android-docker-slave](https://github.com/AckeeDevOps/jenkins-android-docker-slave)
+* [https://developer.android.com/studio/](https://developer.android.com/studio/)
+* [https://nginx.org/en/](https://nginx.org/en/)
+* [https://github.com/namshi/docker-smtp](https://github.com/namshi/docker-smtp)
+* [https://vnextcoder.wordpress.com/2016/10/16/part-1-setting-up-android-build-on-jenkins/](https://vnextcoder.wordpress.com/2016/10/16/part-1-setting-up-android-build-on-jenkins/)
+* [http://www.vogella.com/tutorials/JenkinsAndroid/article.html](http://www.vogella.com/tutorials/JenkinsAndroid/article.html)
+* [https://android.jlelse.eu/setting-up-jenkins-for-android-how-i-dealt-with-the-challenges-i-faced-1bbdb6580b8d](https://android.jlelse.eu/setting-up-jenkins-for-android-how-i-dealt-with-the-challenges-i-faced-1bbdb6580b8d)
+* [https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/](https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/)
+* [https://www.sonarqube.org/](https://www.sonarqube.org/)
+* [https://www.adictosaltrabajo.com/tutoriales/sonar-android/](https://www.adictosaltrabajo.com/tutoriales/sonar-android/)
+* [https://www.tbs-certificates.co.uk/FAQ/en/627.html](https://www.tbs-certificates.co.uk/FAQ/en/627.html)
+* [https://wiki.jenkins.io/display/JENKINS/Android+Signing+Plugin](https://wiki.jenkins.io/display/JENKINS/Android+Signing+Plugin)
+* [https://wiki.jenkins.io/display/JENKINS/Google+Play+Android+Publisher+Plugin](https://wiki.jenkins.io/display/JENKINS/Google+Play+Android+Publisher+Plugin)
+* [https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Jenkins](https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Jenkins)
