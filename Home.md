@@ -212,8 +212,78 @@ Con todo esto, ya tendríamos todo listo para crear nuestra tarea. Para ello, pu
 ### Ejecutar
 * Invoke Gradle script
    * Use gradle wrapper
-      * Task app:assembleJenkins. En nuestro fichero build.gradle del módulo app no hay un __versionCode__ fijo, si no que lo obtiene del fichero __version.properties__
+      * Task app:assembleRelease (en nuestro fichero _build.gradle_ del módulo app aumentamos el _versionCode_ automáticamente al construir la release a través del fichero _version.properties_).
 
+* Execute SonarQube Scanner
+   * Analysis properties
+
+         # unique project identifier (required)
+         sonar.projectKey=[nombre proyecto SonarQube]
+         # project metadata (used to be required, optional since SonarQube 6.1)
+         sonar.projectName=[nombre proyecto SonarQube]
+         sonar.projectVersion=1.0      
+         # path to source directories (required)
+         sonar.sources=app/src/main/java, common/src/main/java, data/src/main/java, model/src/main/java      
+         # path to test source directories (optional)
+         sonar.tests=      
+         # path to Java project compiled classes (optional)      
+         sonar.java.binaries=  
+         # Additional parameters
+         # eliminamos de codigo duplicado las clases del modelo
+         sonar.cpd.exclusions=**/model/*,**/entity/*,**/dto/*
+
+   * Ejecutar línea de comandos (shell)
+      * Comando: git commit -am "Build from Jenkins"
+
+   * Sign Android APKs
+      * Key store: La que creamos al agregar las credenciales
+      * Key alias: El alias que generamos
+      * APKs to Sign: **/app-release-unsigned.apk
+      * Archive Signed APKs
+   
 ### Acciones para ejecutar después
 
+   * Guardar los archivos generados
+      * Ficheros para guardar: **/app-release.apk
+
+   * Upload Android APK to Google Play
+      * Google Play account: Specific credentials > Las que creamos al agregar las credenciales
+      * APK files: **/app-release.apk
+      * Release track: alpha
+      * Recent changes: Add language
+         * Language: es-ES
+         * Text: Build automática desde Jenkins
+
+   * Editable email notification
+      * Project From: Nombre del proyecto
+      * Project recipient list: $DEFAULT_RECIPIENTS (La configuramos antes en _Configurar el sistema_).
+      * Project Reply-To List: $ DEFAULT_REPLYTO (La configuramos antes en _Configurar el sistema_).
+      * Content type: Both HTML and Plain Text
+      * Default Subject: $DEFAULT_SUBJECT (Lo configuramos antes en _Configurar el sistema_).
+      * Default Content: $DEFAULT_CONTENT (Lo configuramos antes en _Configurar el sistema_).
+      * Attach Buils Log: Compress and Attach Build Log
+
+   * Git publisher
+      * Push Only If Build Succeeds
+      * Branches
+         Branch to push: stable
+         Target remote name: origin
+
 ## Enlaces de interés y bibliografía
+
+* [https://www.docker.com/](https://www.docker.com/)
+* [https://github.com/galexandre/docker-jenkins-sonarqube](https://github.com/galexandre/docker-jenkins-sonarqube)
+* [https://github.com/AckeeDevOps/jenkins-android-docker-slave](https://github.com/AckeeDevOps/jenkins-android-docker-slave)
+* [https://developer.android.com/studio/](https://developer.android.com/studio/)
+* [https://nginx.org/en/](https://nginx.org/en/)
+* [https://github.com/namshi/docker-smtp](https://github.com/namshi/docker-smtp)
+* [https://vnextcoder.wordpress.com/2016/10/16/part-1-setting-up-android-build-on-jenkins/](https://vnextcoder.wordpress.com/2016/10/16/part-1-setting-up-android-build-on-jenkins/)
+* [http://www.vogella.com/tutorials/JenkinsAndroid/article.html](http://www.vogella.com/tutorials/JenkinsAndroid/article.html)
+* [https://android.jlelse.eu/setting-up-jenkins-for-android-how-i-dealt-with-the-challenges-i-faced-1bbdb6580b8d](https://android.jlelse.eu/setting-up-jenkins-for-android-how-i-dealt-with-the-challenges-i-faced-1bbdb6580b8d)
+* [https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/](https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/)
+* [https://www.sonarqube.org/](https://www.sonarqube.org/)
+* [https://www.adictosaltrabajo.com/tutoriales/sonar-android/](https://www.adictosaltrabajo.com/tutoriales/sonar-android/)
+* [https://www.tbs-certificates.co.uk/FAQ/en/627.html](https://www.tbs-certificates.co.uk/FAQ/en/627.html)
+* [https://wiki.jenkins.io/display/JENKINS/Android+Signing+Plugin](https://wiki.jenkins.io/display/JENKINS/Android+Signing+Plugin)
+* [https://wiki.jenkins.io/display/JENKINS/Google+Play+Android+Publisher+Plugin](https://wiki.jenkins.io/display/JENKINS/Google+Play+Android+Publisher+Plugin)
+* [https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Jenkins](https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Jenkins)
