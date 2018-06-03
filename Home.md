@@ -135,7 +135,7 @@ Sin salir todavía de esta página, configuraremos también el servidor SMTP par
 
   `[JENKINS-Awesome-CI] Result of Build 132 Awesome-CI Project: Successful`
 
-* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado, la lista de cambios desde el último commit y adjuntaremos el log de la ejecución de Jenkins. Puedes ver el cuerpo del email en el fichero [default_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt).
+* Default Content: Al igual que en el caso anterior, el contenido por defecto del email. Escribiremos también un asunto genérico que nos sirva para todos los projectos. En él, enviaremos el nombre de la tarea, el resultado de la ejecución, un enlace al apk generado y la lista de cambios desde el último commit. Puedes ver el cuerpo del email en el fichero [default_content.txt](https://github.com/jesuslcorominas/Android-CI/blob/master/files/default_content.txt).
 
 * Default Triggers: Always. Así, siempre que se complete la ejecución, se nos notificará por email.
 
@@ -158,15 +158,7 @@ Necesitaremos 3 credenciales distintas:
       Description: Credenciales de GitHub
 
 
-* Keystore de Android para poder firmar el APK. Para que Jenkins pueda firmar nuestro APK, debemos proveerle de nuestra keystore para que pueda hacerlo. Para ello, exportaremos la Keystore como un certificado p12 que podemos subir a Jenkins. Para la exportación haremos uso de la herramienta keytool que viene incluida en la instalación de la JDK. Desde la línea de comandos, en la carpeta bin de nuestra JDK, ejecutaremos la siguiente instrucción:
-
-`keytool -importkeystore -srckeystore [PATH_KEYSTORE] -destkeystore [PATH_P12] -srcstoretype JKS -deststoretype PKCS12 -deststorepass [P12_PASSWORD] -srcalias [KEYSTORE_ALIAS] -destalias [P12_ALIAS]`
-
-Donde PATH_KEYSTORE es el path del fichero keystore, PATH_P12 es el path del fichero que queremos que nos genere, KEYSTORE_PASSWORD la clave del p12 generado, y los alias de origen y de destino. Por ejemplo, la instrucción podría ser algo así:
-
-`keytool -importkeystore -srckeystore C:\keys\awesome-keystore.jks -destkeystore C:\keys\awesome.p12 -srcstoretype JKS -deststoretype PKCS12 -deststorepass awesome_pass -srcalias awesome_alias -destalias awesome_alias`
-
-Con el fichero ya generado, podríamos crear las credenciales con estos valores:
+* Keystore de Android para poder firmar el APK. 
 
       Kind: Certificate
       Scope: Global
@@ -175,30 +167,53 @@ Con el fichero ya generado, podríamos crear las credenciales con estos valores:
       ID: [nombre-proyecto]-keystore.p12
       Description: P12 del Keystore para firmar [nombre-proyecto]
 
+Para firmar nuestro APK, debemos proveer a Jenkins de nuestra keystore para que pueda hacerlo. Para ello, exportaremos la Keystore como un certificado p12 que podemos subir a Jenkins. Para la exportación haremos uso de la herramienta keytool que viene incluida en la instalación de la JDK. Desde la línea de comandos, en la carpeta bin de nuestra JDK, ejecutaremos la siguiente instrucción:
+
+`keytool -importkeystore -srckeystore [PATH_KEYSTORE] -destkeystore [PATH_P12] -srcstoretype JKS -deststoretype PKCS12 -deststorepass [P12_PASSWORD] -srcalias [KEYSTORE_ALIAS] -destalias [P12_ALIAS]`
+
+Donde PATH_KEYSTORE es el path del fichero keystore, PATH_P12 es el path del fichero que queremos que nos genere, KEYSTORE_PASSWORD la clave del p12 generado, y los alias de origen y de destino. Por ejemplo, la instrucción podría ser algo así:
+
+`keytool -importkeystore -srckeystore C:\keys\awesome-keystore.jks -destkeystore C:\keys\awesome.p12 -srcstoretype JKS -deststoretype PKCS12 -deststorepass awesome_pass -srcalias awesome_alias -destalias awesome_alias`
    
 * Credenciales de Google Service para poder subir el APK a Google Play.
-// TODO desarrollar
+
+      Kind: Google Service Account from private Key
+      Project name: [nombre del proyecto en Google Developers Console]
+      JSON Key: [json generado en Google Developers Console]
 
 ## Tarea Jenkins
+Con todo esto, ya tendríamos todo listo para crear nuestra tarea. Para ello, pulsaremos en **Nueva Tarea > Crear un proyecto de estilo libre**. Le daremos un nombre y pulsaremos en **OK**
+
 ### General
-### Build
+* Proyecto nombre: Nombre para la tarea
+* Desechar ejecuciones antiguas
+   * Strategy: Log rotation
+   * Número máximo de ejecuciones para guardar: 10. Podemos poner más, pero con cuidado no sobrecarguemos el servidor.
+
+* GitHub project
+   * Project url: URL del repositorio de GitHub
+
+### Configurar el origen del código fuente
+* Git
+   * Repositories
+      * Repository URL: URL del repositorio de GitHub
+      * Credentials: Las credenciales de GitHub
+   * Branches to build<br>
+      * Branch specifier: */stable
+
+### Disparadores de ejecuciones
+* Ejecutar periódicamente
+   * Programador @midnight (Para que se ejecute cada medianoche).
+
+### Entorno de ejecución
+* Delete workspace before build starts
+* Add timestamps to the Console Output
+
 ### Ejecutar
+* Invoke Gradle script
+   * Use gradle wrapper
+      * Task app:assembleJenkins. En nuestro fichero build.gradle del módulo app no hay un __versionCode__ fijo, si no que lo obtiene del fichero __version.properties__
+
 ### Acciones para ejecutar después
 
 ## Enlaces de interés y bibliografía
-* [https://www.docker.com/](https://www.docker.com/)
-* [https://github.com/galexandre/docker-jenkins-sonarqube](https://github.com/galexandre/docker-jenkins-sonarqube)
-* [https://github.com/AckeeDevOps/jenkins-android-docker-slave](https://github.com/AckeeDevOps/jenkins-android-docker-slave)
-* [https://developer.android.com/studio/](https://developer.android.com/studio/)
-* [https://nginx.org/en/](https://nginx.org/en/)
-* [https://github.com/namshi/docker-smtp](https://github.com/namshi/docker-smtp)
-* [https://vnextcoder.wordpress.com/2016/10/16/part-1-setting-up-android-build-on-jenkins/](https://vnextcoder.wordpress.com/2016/10/16/part-1-setting-up-android-build-on-jenkins/)
-* [http://www.vogella.com/tutorials/JenkinsAndroid/article.html](http://www.vogella.com/tutorials/JenkinsAndroid/article.html)
-* [https://android.jlelse.eu/setting-up-jenkins-for-android-how-i-dealt-with-the-challenges-i-faced-1bbdb6580b8d](https://android.jlelse.eu/setting-up-jenkins-for-android-how-i-dealt-with-the-challenges-i-faced-1bbdb6580b8d)
-* [https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/](https://sdos.es/como-compilar-aplicaciones-android-con-jenkins/)
-* [https://www.sonarqube.org/](https://www.sonarqube.org/)
-* [https://www.adictosaltrabajo.com/tutoriales/sonar-android/](https://www.adictosaltrabajo.com/tutoriales/sonar-android/)
-* [https://www.tbs-certificates.co.uk/FAQ/en/627.html](https://www.tbs-certificates.co.uk/FAQ/en/627.html)
-* [https://wiki.jenkins.io/display/JENKINS/Android+Signing+Plugin](https://wiki.jenkins.io/display/JENKINS/Android+Signing+Plugin)
-* [https://wiki.jenkins.io/display/JENKINS/Google+Play+Android+Publisher+Plugin](https://wiki.jenkins.io/display/JENKINS/Google+Play+Android+Publisher+Plugin)
-* [https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Jenkins](https://docs.sonarqube.org/display/SCAN/Analyzing+with+SonarQube+Scanner+for+Jenkins)
