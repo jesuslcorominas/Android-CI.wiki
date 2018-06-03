@@ -271,6 +271,8 @@ Con todo esto, ya tendríamos todo listo para crear nuestra tarea. Para ello, pu
 
 Con esto ya tendrúamos nuestro proyecto completamente configurado. Guardamos los cambios y le damos a **Construir ahora** para que se ejecute nuestra tarea. Podemos ver todas las acciones que va realizando si pulsamos en el la ejecución de la tarea y después en **Console output**. La primera vez veremos que tarda mucho ya que tiene que descargar todo lo necesario y arrancar Gradle, pero el resto de ejecuciones debería ser más rápida.
 
+Cuándo termine, si todo ha ido bien, deberíamos ver un nuevo commit en el repositorio con el nuevo _versionCode_, un nuevo apk en la fase alpha de Google Play y tendremos un email notificándonos del estado de la tarea.
+
 ## Enlaces de interés y bibliografía
 
 * [https://www.docker.com/](https://www.docker.com/)
