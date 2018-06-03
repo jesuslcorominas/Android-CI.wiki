@@ -149,13 +149,32 @@ El último paso antes de crear la tarea será crear las distintas credenciales q
 Necesitaremos 3 credenciales distintas:
 
 * Usuario y contraseña de GitHub para hacer descargar el código fuente y poder hacer el push si todo va bien.
-   Kind: Username with password
-   Scope: Global
-   Username: [nuestro usuario de GitHub]
-   Password: [nuestra password de GitHub]
-   ID: GitHub
-   Description: Credenciales de GitHub
-* Keystore de Android para poder firmar el APK.
+
+      Kind: Username with password
+      Scope: Global
+      Username: [nuestro usuario de GitHub]
+      Password: [nuestra password de GitHub]
+      ID: GitHub
+      Description: Credenciales de GitHub
+
+
+* Keystore de Android para poder firmar el APK. Para que Jenkins pueda firmar nuestro APK, debemos proveerle de nuestra keystore para que pueda hacerlo. Para ello, exportaremos la Keystore como un certificado p12 que podemos subir a Jenkins. Para la exportación haremos uso de la herramienta keytool que viene incluida en la instalación de la JDK. Desde la línea de comandos, en la carpeta bin de nuestra JDK, ejecutaremos la siguiente instrucción:
+
+`keytool -importkeystore -srckeystore [PATH_KEYSTORE] -destkeystore [PATH_P12] -srcstoretype JKS -deststoretype PKCS12 -deststorepass [P12_PASSWORD] -srcalias [KEYSTORE_ALIAS] -destalias [P12_ALIAS]`
+
+Donde PATH_KEYSTORE es el path del fichero keystore, PATH_P12 es el path del fichero que queremos que nos genere, KEYSTORE_PASSWORD la clave del p12 generado, y los alias de origen y de destino. Por ejemplo, la instrucción podría ser algo así:
+
+`keytool -importkeystore -srckeystore C:\keys\awesome-keystore.jks -destkeystore C:\keys\awesome.p12 -srcstoretype JKS -deststoretype PKCS12 -deststorepass awesome_pass -srcalias awesome_alias -destalias awesome_alias`
+
+Con el fichero ya generado, podríamos crear las credenciales con estos valores:
+
+      Kind: Certificate
+      Scope: Global
+      Certificate: Upload PKCS#12 certificate
+      Password: Password del certificado
+      ID: [nombre-proyecto]-keystore.p12
+      Description: P12 del Keystore para firmar [nombre-proyecto]
+
    
 * Credenciales de Google Service para poder subir el APK a Google Play.
 
